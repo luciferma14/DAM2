@@ -15,6 +15,10 @@ coilCompose = "3.6.3"
 foundation = "1.12.1"
 lottie = "6.7.1"
 runtime = "1.12.1"
+navigationCompose = "2.10.2"
+lifecycle = "2.6.2"
+navigation = "2.7.5"
+constraintlayout_compose = "1.0.1"
 
 
 [libraries]
@@ -40,6 +44,10 @@ coil-network-okhttp = { module = "io.coil-kt.coil3:coil-network-okhttp", version
 androidx-compose-foundation = { group = "androidx.compose.foundation", name = "foundation", version.ref = "foundation" }
 lottie-compose = { group = "com.airbnb.android", name = "lottie-compose", version.ref = "lottie"}
 androidx-compose-runtime = { group = "androidx.compose.runtime", name = "runtime", version.ref = "runtime" }
+androidx-navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigationCompose" }
+lifecycle-viewmodel-compose = { group = "androidx.lifecycle", name = "lifecycleviewmodel-compose", version.ref = "lifecycle" }
+navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigation" }
+constraintlayout-compose = { group = "androidx.constraintlayout", name = "constraintlayout-compose", version.ref = "constraintlayout_compose" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

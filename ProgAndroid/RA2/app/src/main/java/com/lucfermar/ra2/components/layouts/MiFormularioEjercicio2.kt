@@ -163,3 +163,5 @@ fun MiBoton(habilitado: Boolean, onClick: () -> Unit) {
         Text("Registrarse")
     }
 }
+
+annotation class MiFormularioEjercicio2

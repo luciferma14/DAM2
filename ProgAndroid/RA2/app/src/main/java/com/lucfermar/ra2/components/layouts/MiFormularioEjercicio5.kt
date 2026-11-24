@@ -276,3 +276,5 @@ fun MiTelefonoPedido(
             Text("Confirmar pedido")
         }
     }
+
+annotation class MiFormularioEjercicio5
