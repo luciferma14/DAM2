@@ -65,4 +65,6 @@ dependencies {
     implementation(libs.lifecycle.viewmodel.compose)
     implementation(libs.navigation.compose)
     implementation(libs.constraintlayout.compose)
+    implementation(libs.androidx.material.icons.core)
+
 }
