@@ -1,10 +1,16 @@
 import java.util.*;
 
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.Persistence;
+
 
 public class Main {
     
     static Scanner sc = new Scanner(System.in);
+    static EntityManagerFactory emf;
     public static void main(String[] args) throws Exception {
+
+        emf = Persistence.createEntityManagerFactory("PAIPORTEATS_PU");
         
         System.out.println("************************************************");
         System.out.println("************ Welcome to PaiportEats ************");
@@ -42,6 +48,8 @@ public class Main {
                 opcion = -1;
             }
         } while(opcion != 0);
+        
+        emf.close();
     }
 
     public static int mainMenu(){
