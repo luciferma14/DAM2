@@ -26,6 +26,4 @@ class PerfilViewModel (private val savedStateHandle: SavedStateHandle) : ViewMod
         apellido = valor
         savedStateHandle["apellido"] = valor
     }
-
-
 }

@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.ui.Modifier
 import com.lucfermar.ra2.ui.theme.RA2Theme
-import com.lucfermar.ra2.up6.practica1.AppNavegacionLogin
+import com.lucfermar.ra2.up6.practica1.PantallaHome
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -26,7 +26,7 @@ class MainActivity : ComponentActivity() {
                             .padding(innerPadding)
                             .consumeWindowInsets(innerPadding)
                     ) {
-                        AppNavegacionLogin()
+                        PantallaHome()
                     }
                 }
             }
