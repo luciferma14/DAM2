@@ -2,10 +2,11 @@ package com.lucfermar.desinterfaces.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-val Purple80 = Color(0xFFD0BCFF)
-val PurpleGrey80 = Color(0xFFCCC2DC)
-val Pink80 = Color(0xFFEFB8C8)
-
-val Purple40 = Color(0xFF6650a4)
-val PurpleGrey40 = Color(0xFF625b71)
-val Pink40 = Color(0xFF7D5260)
+val dorado = Color(0xFFCDAE6F)
+val rojo = Color(0xFF8C2234)
+val crema = Color(0xFFF6F1E8)
+val negro = Color(0xFF14110E)
+val azulMarino = Color(0xFF19181E)
+val marron = Color(0xFF6E655A)
+val blanco = Color.White
+val doradoOscuro = Color(0xFF9C8350)

@@ -18,34 +18,44 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import kotlin.system.exitProcess
 
-// Rutas seguras
+// ---------------------------------------------------------------
+// RUTAS SEGURAS (sealed class)
+// ---------------------------------------------------------------
 sealed class Pantalla(val ruta: String) {
     object Home : Pantalla("home")
     object Perfil : Pantalla("perfil")
 }
 
-// Navegación
+// ---------------------------------------------------------------
+// NAVEGACIÓN (la llama MainActivity)
+// ---------------------------------------------------------------
 @Composable
 fun PantallaHome() {
     val navController = rememberNavController()
+
+    // Una única instancia del ViewModel compartida por la navegación
+    val perfilViewModel: PerfilViewModel = viewModel()
 
     NavHost(navController, startDestination = Pantalla.Home.ruta) {
         composable(Pantalla.Home.ruta) {
             PantallaHome(navController)
         }
         composable(Pantalla.Perfil.ruta) {
-            PantallaPerfil(navController)
+            PantallaPerfil(navController, perfilViewModel)
         }
     }
 }
 
-// Home
+// ---------------------------------------------------------------
+// HOME
+// ---------------------------------------------------------------
 @Composable
 fun PantallaHome(navController: NavController) {
     var mostrarDialogo by remember { mutableStateOf(false) }

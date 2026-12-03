@@ -52,6 +52,7 @@ También revisé el resto de librerías copiadas del PDF por si tenían el mismo
 - **Correo:** con `Patterns.EMAIL_ADDRESS`.
 - **Nombre y apellidos:** con un `Regex` que solo admite letras y espacios.
 - **Teléfono:** con un `Regex` que exige 9 dígitos.
+- - `esTelefonoValido()`: `Regex` que exige 9 dígitos y admite un prefijo internacional opcional (`+34`, `+44`, `+351`...), para poder introducir teléfonos de otros países.
 
 Los `Regex` los declaré como constantes fuera de la función para que no se compilen en cada pulsación, tal y como se recomienda en el tip de rendimiento. La validación es reactiva usando `remember(valor)`, `isError` y `supportingText`.
 
@@ -75,6 +76,12 @@ Los `Regex` los declaré como constantes fuera de la función para que no se com
 **Problema:** El botón volvía atrás aunque los campos estuvieran vacíos o mal escritos, y el enunciado dice que no se debe poder volver si falta un campo obligatorio.
 
 **Solución:** Antes de llamar a `popBackStack()` compruebo que `todoValido` sea `true`. Si no lo es, marco los campos con error y muestro un `Toast`. Para el botón físico de atrás uso `BackHandler(enabled = !todoValido)`, de forma que solo se bloquea cuando hay algún dato incorrecto.
+
+### 8. Prefijo internacional en el teléfono
+
+**Problema:** El regex del teléfono solo aceptaba 9 dígitos, y la profesora indicó que también debía poder escribirse el prefijo +34 por si alguien extranjero introduce su teléfono.
+
+**Solución:** Modifiqué el regex para que el prefijo sea opcional y admita cualquier prefijo internacional de 1 a 3 dígitos: `^(\\+\\d{1,3} ?)?\\d{9}$`. Así se aceptan `612345678`, `+34612345678` y `+44 612345678`, y se mantiene la exigencia de los 9 dígitos. También actualicé el mensaje de error del campo.
 
 ## Conclusión
 

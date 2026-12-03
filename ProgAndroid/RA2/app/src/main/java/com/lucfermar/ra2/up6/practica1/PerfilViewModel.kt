@@ -6,7 +6,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 
-class PerfilViewModel (private val savedStateHandle: SavedStateHandle) : ViewModel(){
+class PerfilViewModel(private val savedStateHandle: SavedStateHandle) : ViewModel() {
 
     var nombre by mutableStateOf(savedStateHandle.get<String>("nombre") ?: "")
         private set
@@ -17,7 +17,7 @@ class PerfilViewModel (private val savedStateHandle: SavedStateHandle) : ViewMod
     var telefono by mutableStateOf(savedStateHandle.get<String>("telefono") ?: "")
         private set
 
-    fun actualizarNombre(valor: String){
+    fun actualizarNombre(valor: String) {
         nombre = valor
         savedStateHandle["nombre"] = valor
     }
@@ -25,5 +25,15 @@ class PerfilViewModel (private val savedStateHandle: SavedStateHandle) : ViewMod
     fun actualizarApellido(valor: String) {
         apellido = valor
         savedStateHandle["apellido"] = valor
+    }
+
+    fun actualizarEmail(valor: String) {
+        email = valor
+        savedStateHandle["email"] = valor
+    }
+
+    fun actualizarTelefono(valor: String) {
+        telefono = valor
+        savedStateHandle["telefono"] = valor
     }
 }

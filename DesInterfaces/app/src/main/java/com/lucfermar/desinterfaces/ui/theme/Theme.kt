@@ -1,36 +1,48 @@
 package com.lucfermar.desinterfaces.ui.theme
 
-import android.app.Activity
 import android.os.Build
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.ui.platform.LocalContext
 
-private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+@Immutable
+data class ExtendedColors(
+    val primary: Color,
+    val accent: Color,
+    val background: Color,
+    val text: Color,
+    val secondary1: Color,
+    val secondary2: Color,
+    val secondary3: Color,
+    val secondary4: Color
 )
 
-private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
+private val DarkColorScheme = ExtendedColors(
+    primary = dorado,
+    accent = rojo,
+    background = crema,
+    text = negro,
+    secondary1 = azulMarino,
+    secondary2 = marron,
+    secondary3 = blanco,
+    secondary4 = doradoOscuro
+)
 
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+private val LightColorScheme = ExtendedColors(
+    primary = dorado,
+    accent = rojo,
+    background = crema,
+    text = negro,
+    secondary1 = azulMarino,
+    secondary2 = marron,
+    secondary3 = blanco,
+    secondary4 = doradoOscuro
 )
 
 @Composable
@@ -51,7 +63,7 @@ fun DesInterfacesTheme(
     }
 
     MaterialTheme(
-        colorScheme = colorScheme,
+        colorScheme = colorScheme as ColorScheme,
         typography = Typography,
         content = content
     )

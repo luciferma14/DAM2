@@ -35,7 +35,7 @@ import androidx.navigation.NavController
 // ---------------------------------------------------------------
 private val NOMBRE_REGEX = "^[A-Za-zÁÉÍÓÚáéíóúÑñÜü ]+\$".toRegex()
 private val EMAIL_REGEX = "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}\$".toRegex()
-private val TELEFONO_REGEX = "^\\d{9}\$".toRegex()
+private val TELEFONO_REGEX = "^(\\+\\d{1,3} ?)?\\d{9}\$".toRegex()
 
 // Nombre y apellidos: solo letras y espacios
 fun esNombreValido(nombre: String): Boolean {
@@ -47,7 +47,7 @@ fun esEmailValido(email: String): Boolean {
     return email.matches(EMAIL_REGEX)
 }
 
-// Teléfono: 9 dígitos
+// Teléfono: 9 dígitos, con prefijo internacional opcional (+34, +44, +351...)
 fun esTelefonoValido(telefono: String): Boolean {
     return telefono.matches(TELEFONO_REGEX)
 }
@@ -56,7 +56,7 @@ fun esTelefonoValido(telefono: String): Boolean {
 // PANTALLA PERFIL
 // ---------------------------------------------------------------
 @Composable
-fun PantallaPerfil(navController: NavController) {
+fun PantallaPerfil(navController: NavController, viewModel: PerfilViewModel) {
     val context = LocalContext.current
 
     // rememberSaveable: los datos no se pierden al girar la pantalla
@@ -131,7 +131,7 @@ fun PantallaPerfil(navController: NavController) {
             onCambio = { telefono = it },
             etiqueta = "Teléfono",
             valido = telefonoValido,
-            mensajeError = "El teléfono debe tener 9 dígitos",
+            mensajeError = "Introduce 9 dígitos (puedes empezar por un prefijo, ej: +34)",
             intentado = intentado,
             teclado = KeyboardType.Phone
         )
