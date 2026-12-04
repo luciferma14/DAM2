@@ -1,11 +1,8 @@
 import java.math.BigDecimal;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "plato")
@@ -26,7 +23,11 @@ public class Plato{
 
     @Column(name = "disponible", nullable = false)
     private boolean disponible;
-    
+
+    @ManyToMany 
+    @JoinTable(name = "plato_ingrediente", joinColumns = @JoinColumn(name = "plato_id"), inverseJoinColumns = @JoinColumn(name = "ingrediente_id"))
+    private Set<Ingrediente> ingredientes = new HashSet<>();
+
 
     public Plato(){}
 
@@ -36,7 +37,6 @@ public class Plato{
         this.precio = precio;
         this.disponible = disponible;
     }
-
 
     // Getters
     public int getId(){
@@ -59,6 +59,10 @@ public class Plato{
         return disponible;
     }
 
+    public Set<Ingrediente> getIngredientes(){
+        return ingredientes;
+    }
+
     // Setters
     public void setNombre(String nombre){
         this.nombre = nombre;
@@ -75,4 +79,11 @@ public class Plato{
     public void setDisponible(boolean disponible){
         this.disponible = disponible;
     }
+
+
+
+    public void addIngrediente(Ingrediente ingrediente){
+        ingredientes.add(ingrediente);
+    }
+    
 }

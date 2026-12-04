@@ -5,5 +5,5 @@ import androidx.compose.ui.Modifier
 
 @Composable
 fun IniciarSesion(modifier: Modifier = Modifier){
-    
+
 }

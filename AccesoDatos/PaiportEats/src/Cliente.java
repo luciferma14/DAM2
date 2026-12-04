@@ -1,9 +1,6 @@
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity 
 @Table(name = "cliente")
@@ -24,6 +21,9 @@ public class Cliente{
 
     @Column(name = "direccion", nullable = false, length = 255)
     private String direccion;
+
+    @OneToMany(mappedBy = "cliente")
+    private List<Pedido> pedidos = new  ArrayList<>();
 
 
     public Cliente(){}
@@ -54,6 +54,10 @@ public class Cliente{
 
     public String getDireccion(){
         return direccion;
+    }
+
+    public List<Pedido> getPedidos(){
+        return pedidos;
     }
 
     // Setters
