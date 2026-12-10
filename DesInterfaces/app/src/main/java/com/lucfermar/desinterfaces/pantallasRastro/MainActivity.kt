@@ -21,7 +21,7 @@ class MainActivity : ComponentActivity() {
             DesInterfacesTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
 
-                    InicioSesion(Modifier.padding(innerPadding))
+                    LoginScreen(Modifier.padding(innerPadding))
                 }
             }
         }
@@ -31,5 +31,5 @@ class MainActivity : ComponentActivity() {
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 fun GreetingPreview() {
-    InicioSesion(Modifier.padding())
+    //LoginScreen(Modifier.padding())
 }

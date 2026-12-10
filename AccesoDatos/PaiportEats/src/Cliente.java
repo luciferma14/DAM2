@@ -22,8 +22,8 @@ public class Cliente{
     @Column(name = "direccion", nullable = false, length = 255)
     private String direccion;
 
-    @OneToMany(mappedBy = "cliente")
-    private List<Pedido> pedidos = new  ArrayList<>();
+    @OneToMany(mappedBy = "cliente", cascade = CascadeType.REMOVE)
+    private List<Pedido> pedidos = new ArrayList<>();
 
 
     public Cliente(){}

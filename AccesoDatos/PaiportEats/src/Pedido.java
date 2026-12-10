@@ -32,7 +32,7 @@ public class Pedido{
     private Cliente cliente;
 
     // Lado inverso: no hay columna en la tabla pedido
-    @OneToMany(mappedBy = "pedido")
+    @OneToMany(mappedBy = "pedido", cascade = {CascadeType.PERSIST, CascadeType.REMOVE})
     private List<LineaPedido> lineas = new ArrayList<>();
 
     

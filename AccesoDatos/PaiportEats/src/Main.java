@@ -1,7 +1,6 @@
 import java.util.*;
-
-import jakarta.persistence.EntityManagerFactory;
-import jakarta.persistence.Persistence;
+import jakarta.persistence.*;
+import java.math.BigDecimal;
 
 
 public class Main {
@@ -83,16 +82,22 @@ public class Main {
             accion = entry.equals("") ? 'z' : entry.charAt(0);
             switch(accion){
                 case 'a':
+                    mostrarIngredientes();
                     break;
                 case 'b':
+                    anadirIngrediente();
                     break;
                 case 'c':
+                    mostrarPlatos();
                     break;
                 case 'd':
+                    registrarPlato();
                     break;
                 case 'e':
+                    modificarPrecioPlato();
                     break;
                 case 'f':
+                    cambiarDisponibilidadPlato();
                     break;
                 case 'g':
                     break;
@@ -118,10 +123,13 @@ public class Main {
 
             switch(accion){
                 case 'a':
+                    registrarCliente();
                     break;
                 case 'b':
+                    listarClientes();
                     break;
                 case 'c':
+                    eliminarCliente();
                     break;
                 case 'd':
                     break;
@@ -191,5 +199,300 @@ public class Main {
                     break;
             }
         }while(accion != 'c');
+    }
+
+
+    // Pregunta Si o No y repite hasta que se responda bien
+    private static boolean leerSN(String pregunta) {
+        while (true) {
+            System.out.print(pregunta + " (S|N): ");
+            String r = sc.nextLine().trim().toUpperCase();
+            if (r.equals("S")) return true;
+            if (r.equals("N")) return false;
+            System.out.println("Escribe S o N.");
+        }
+    }
+
+
+    // Mostrar ingredientes (consulta JPQL, sin transacción porque no modifica nada)
+
+    public static void mostrarIngredientes() {
+        EntityManager em = emf.createEntityManager();
+        
+        try {
+            List<Ingrediente> lista = em.createQuery(
+                "SELECT i FROM Ingrediente i ORDER BY i.id", Ingrediente.class
+            ).getResultList();
+            for (Ingrediente i : lista) {
+                System.out.println(i.getId() + " - " + i.getNombre()
+                        + (i.getEsVegetariano() ? " (V)" : ""));
+            }
+        } catch (Exception e) {
+            System.out.println("Hubo un error inesperado.");
+        } finally {
+            em.close();
+        }
+    }
+
+
+    // Añadir ingrediente (modifica datos, así que va en transacción)
+
+    public static void anadirIngrediente() {
+        System.out.print("Nombre del ingrediente: ");
+        String nombre = sc.nextLine().trim();
+        boolean vegetariano = leerSN("¿Es vegetariano?");
+
+        EntityManager em = emf.createEntityManager();
+        EntityTransaction tx = em.getTransaction();
+        try {
+            tx.begin();
+            em.persist(new Ingrediente(nombre, vegetariano));
+            tx.commit();
+            System.out.println("Ingrediente registrado correctamente.");
+        } catch (Exception e) {
+            if (tx.isActive()) tx.rollback();
+            System.out.println("Hubo un error inesperado.");
+        } finally {
+            em.close();
+        }
+    }
+
+
+    // Mostrar platos
+
+    public static void mostrarPlatos() {
+        EntityManager em = emf.createEntityManager();
+        try {
+            List<Plato> lista = em.createQuery(
+                "SELECT p FROM Plato p ORDER BY p.id", Plato.class
+            ).getResultList();
+
+            for (Plato p : lista) {
+                System.out.println(p.getId() + " - " + p.getNombre() + " - " + p.getPrecio() + "€"
+                        + (p.getDisponible() ? "" : " - NO DISPONIBLE -"));
+            }
+
+        } catch (Exception e) {
+            System.out.println("Hubo un error inesperado.");
+
+        } finally {
+            em.close();
+        }
+    }
+
+
+    // Registrar platos
+
+    public static void registrarPlato() {
+        System.out.print("Nombre: ");
+        String nombre = sc.nextLine().trim();
+
+        System.out.print("Descripción (opcional, Enter para dejarla vacía): ");
+        String descripcion = sc.nextLine().trim();
+        
+        if (descripcion.isEmpty()) descripcion = null;
+
+        System.out.print("Precio: ");
+        String precioTxt = sc.nextLine().trim().replace(",", ".");
+        boolean disponible = leerSN("¿Disponible para la venta?");
+
+        mostrarIngredientes();
+
+        System.out.print("Ingredientes del plato (ids separados por coma, ej. 1,7,12,5): ");
+        String[] ids = sc.nextLine().split(",");
+
+        EntityManager em = emf.createEntityManager();
+        EntityTransaction tx = em.getTransaction();
+        try {
+            tx.begin();
+            Plato plato = new Plato(nombre, descripcion, new BigDecimal(precioTxt), disponible);
+            for (String idTxt : ids) {
+                
+                Ingrediente ing = em.find(Ingrediente.class, Integer.parseInt(idTxt.trim()));
+
+                if (ing == null) {
+                    throw new IllegalArgumentException("No existe el ingrediente " + idTxt);
+                }
+                plato.addIngrediente(ing);
+            }
+            em.persist(plato);
+            tx.commit();
+            System.out.println("Plato registrado correctamente.");
+
+        } catch (Exception e) {
+            if (tx.isActive()) tx.rollback();
+            System.out.println("Hubo un error inesperado.");
+
+        } finally {
+            em.close();
+        }
+    }
+
+
+    // Modificar el precio del plato
+
+    public static void modificarPrecioPlato() {
+
+        mostrarPlatos();
+
+        System.out.print("Id del plato: ");
+        String idTxt = sc.nextLine().trim();
+        System.out.print("Nuevo precio: ");
+        String precioTxt = sc.nextLine().trim().replace(",", ".");
+
+        EntityManager em = emf.createEntityManager();
+        EntityTransaction tx = em.getTransaction();
+        try {
+            tx.begin();
+            Plato plato = em.find(Plato.class, Integer.parseInt(idTxt));
+            if (plato == null) {
+                tx.rollback();
+                System.out.println("No existe ese plato.");
+            } else {
+                plato.setPrecio(new BigDecimal(precioTxt));
+                tx.commit();
+                System.out.println("Precio modificado correctamente.");
+            }
+        } catch (Exception e) {
+            if (tx.isActive()) tx.rollback();
+            System.out.println("Hubo un error inesperado.");
+        } finally {
+            em.close();
+        }
+    }
+
+
+    // Cambiar la disponibilidad del plato
+
+    public static void cambiarDisponibilidadPlato() {
+
+        mostrarPlatos();
+        
+        System.out.print("Id del plato: ");
+        String idTxt = sc.nextLine().trim();
+
+        EntityManager em = emf.createEntityManager();
+        EntityTransaction tx = em.getTransaction();
+        try {
+            tx.begin();
+            Plato plato = em.find(Plato.class, Integer.parseInt(idTxt));
+            
+            if (plato == null) {
+                tx.rollback();
+                System.out.println("No existe ese plato.");
+            } else {
+                String pregunta = plato.getDisponible()
+                        ? "¿Quieres desactivar el plato?"
+                        : "¿Quieres activar el plato?";
+                
+                if (leerSN(pregunta)) {
+                    plato.setDisponible(!plato.getDisponible());
+                    tx.commit();
+                    System.out.println("Disponibilidad cambiada correctamente.");
+                } else {
+                    tx.rollback();
+                    System.out.println("No se ha cambiado nada.");
+                }
+            }
+        } catch (Exception e) {
+            if (tx.isActive()) tx.rollback();
+            System.out.println("Hubo un error inesperado.");
+
+        } finally {
+            em.close();
+        }
+    }
+
+
+    // Registrar cliente
+
+    public static void registrarCliente() {
+        System.out.print("Nombre: ");
+        String nombre = sc.nextLine().trim();
+
+        System.out.print("Email: ");
+        String email = sc.nextLine().trim();
+
+        System.out.print("Teléfono: ");
+        String telefono = sc.nextLine().trim();
+
+        System.out.print("Dirección: ");
+        String direccion = sc.nextLine().trim();
+
+        EntityManager em = emf.createEntityManager();
+        EntityTransaction tx = em.getTransaction();
+        try {
+            tx.begin();
+            em.persist(new Cliente(nombre, email, telefono, direccion));
+            tx.commit();
+
+            System.out.println("Cliente registrado correctamente.");
+
+        } catch (Exception e) {
+            if (tx.isActive()) tx.rollback();
+            System.out.println("Hubo un error inesperado.");
+            
+        } finally {
+            em.close();
+        }
+    }
+
+
+    // Listar clientes
+
+    public static void listarClientes() {
+        EntityManager em = emf.createEntityManager();
+
+        try {
+            List<Cliente> lista = em.createQuery(
+                "SELECT c FROM Cliente c ORDER BY c.id", Cliente.class
+            ).getResultList();
+
+            for (Cliente c : lista) {
+                System.out.println(c.getId() + " - " + c.getNombre() + " - " + c.getTelefono());
+            }
+
+        } catch (Exception e) {
+            System.out.println("Hubo un error inesperado.");
+
+        } finally {
+            em.close();
+        }
+    }
+
+
+    // Eliminar cliente
+
+    public static void eliminarCliente() {
+
+        listarClientes();
+
+        System.out.print("Id del cliente a eliminar: ");
+        String idTxt = sc.nextLine().trim();
+
+        EntityManager em = emf.createEntityManager();
+        EntityTransaction tx = em.getTransaction();
+
+        try {
+            tx.begin();
+            Cliente cliente = em.find(Cliente.class, Integer.parseInt(idTxt));
+
+            if (cliente == null) {
+                tx.rollback();
+                System.out.println("No existe ese cliente.");
+
+            } else {
+                em.remove(cliente);
+                tx.commit();
+                System.out.println("Cliente eliminado correctamente.");
+            }
+
+        } catch (Exception e) {
+            if (tx.isActive()) tx.rollback();
+            System.out.println("Hubo un error inesperado.");
+
+        } finally {
+            em.close();
+        }
     }
 }
