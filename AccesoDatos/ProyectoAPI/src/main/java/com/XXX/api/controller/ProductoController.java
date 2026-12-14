@@ -43,6 +43,12 @@ public class ProductoController {
         return service.actualizar(id, datos);
     }
 
+    // Actualizar un producto parcialmente
+    @PatchMapping("/{id}")
+    public ProductoDTO actualizarParcialmente(@PathVariable("id") Long id, @RequestBody ProductoRequestDTO datos) {
+        return service.actualizar(id, datos);
+    }
+
     // Eliminar un producto
     @DeleteMapping("/{id}")
     public Map<String, Long> eliminar(@PathVariable("id") Long id) {

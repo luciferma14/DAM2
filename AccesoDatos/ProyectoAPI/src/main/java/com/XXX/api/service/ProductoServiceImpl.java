@@ -51,11 +51,15 @@ public class ProductoServiceImpl implements ProductoService {
             Producto prod = p.get();
             if (datos.getNombre() != null)
                 prod.setNombre(datos.getNombre());
+
             if (datos.getPrecio() != null)
                 prod.setPrecio(datos.getPrecio());
+
             if (datos.getDescripcion() != null)
                 prod.setDescripcion(datos.getDescripcion());
+
             Producto actualizado = repository.save(prod);
+
             return convertirDTO(actualizado);
         }
         throw new RuntimeException("Producto no encontrado");
@@ -63,8 +67,7 @@ public class ProductoServiceImpl implements ProductoService {
 
     @Override
     public void eliminar(Long id) {
-        if (!repository.existsById(id))
-            throw new RuntimeException("Producto no encontrado");
+        if (!repository.existsById(id)) throw new RuntimeException("Producto no encontrado");
         repository.deleteById(id);
     }
 

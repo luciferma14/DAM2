@@ -9,8 +9,9 @@ conexiones = []
 alias = []
 
 
-def enviar_a_todos(mensaje, emisor=None):
+def enviar_a_todos(mensaje, emisor = None):
     """Envía un mensaje a todos los usuarios conectados (menos al emisor, si se indica)."""
+
     for conn in list(conexiones):  # se recorre una copia porque la lista puede cambiar
         if conn is emisor:
             continue
@@ -22,6 +23,7 @@ def enviar_a_todos(mensaje, emisor=None):
 
 def eliminar_cliente(conn):
     """Elimina al cliente de ambas listas y cierra su socket."""
+
     if conn in conexiones:
         posicion = conexiones.index(conn)
         conexiones.pop(posicion)
@@ -33,6 +35,7 @@ def eliminar_cliente(conn):
 
 def atender_cliente(conn, addr):
     """Función del hilo: se lanza un hilo por cada cliente conectado."""
+
     try:
         # 1. El usuario elige su alias
         conn.sendall("Elige tu alias: ".encode('utf-8'))
@@ -69,6 +72,7 @@ def main():
             servidor.listen()
             print(f"[Servidor] Sala de chat esperando conexiones en {HOST}:{PORT}")
             print("Pulsa Ctrl+C para detenerlo.")
+            
             while True:
                 conn, addr = servidor.accept()  # se bloquea hasta que llega un cliente
                 hilo = threading.Thread(target=atender_cliente, args=(conn, addr), daemon=True)
