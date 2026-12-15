@@ -11,21 +11,19 @@
         <class>Ingrediente</class>
         <class>Plato</class>
         <class>Cliente</class>
-        <!--
         <class>Pedido</class>
         <class>LineaPedido</class>
-        -->
 
         <properties>
             <!-- Conexión con MySQL (CAMBIAR localhost, usuario y contraseña por los tuyos) -->
             <property name="jakarta.persistence.jdbc.driver" value="com.mysql.cj.jdbc.Driver"/>
-            <property name="jakarta.persistence.jdbc.url" value="jdbc:mysql://localhost:3306/paiporteats"/>
-            <property name="jakarta.persistence.jdbc.user" value="TU_USUARIO"/>
-            <property name="jakarta.persistence.jdbc.password" value="TU_CONTRASEÑA"/>
+            <property name="jakarta.persistence.jdbc.url" value="jdbc:mysql://192.168.3.159:3306/paiporteats"/>
+            <property name="jakarta.persistence.jdbc.user" value="lucia"/>
+            <property name="jakarta.persistence.jdbc.password" value="hola"/>
 
             <!-- Configuración de Hibernate -->
-            <property name="hibernate.show_sql" value="true"/>
-            <property name="hibernate.format_sql" value="true"/>
+            <property name="hibernate.show_sql" value="false"/>
+            <property name="hibernate.format_sql" value="false"/>
             <property name="hibernate.hbm2ddl.auto" value="update"/>
         </properties>
 

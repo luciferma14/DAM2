@@ -85,5 +85,10 @@ public class Plato{
     public void addIngrediente(Ingrediente ingrediente){
         ingredientes.add(ingrediente);
     }
+
+    // No es una columna: es un cálculo a partir de los ingredientes
+    public boolean esVegetariano() {
+        return !ingredientes.isEmpty() && ingredientes.stream().allMatch(Ingrediente::getEsVegetariano);
+    }
     
 }

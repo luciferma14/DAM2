@@ -12,12 +12,15 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.DrawerState
+import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.FabPosition
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,6 +32,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import com.lucfermar.ra2.ui.theme.RA2Theme
 import com.lucfermar.ra2.up7.MiFAB
+import com.lucfermar.ra2.up7.MiModalDrawer
 import com.lucfermar.ra2.up7.MiNavigationBar
 import com.lucfermar.ra2.up7.MiTopAppBar
 import kotlinx.coroutines.launch
@@ -39,18 +43,21 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             RA2Theme() {
-                val snackbarEstadoHost = remember { SnackbarHostState() }
-                var activeToast by remember { mutableStateOf<Toast?>(null) }
-                val context = LocalContext.current
                 val scope = rememberCoroutineScope()
-                Scaffold(
-                    modifier = Modifier.fillMaxSize(),
-                    topBar = { MiTopAppBar() },
-                    snackbarHost = { SnackbarHost(hostState = snackbarEstadoHost) },
-                    floatingActionButton = { MiFAB() },
-                    floatingActionButtonPosition = FabPosition.Start,
-                    bottomBar = { MiNavigationBar() }
-                )
+                val drawerEstado: DrawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
+                val snackbarEstadoHost = remember { SnackbarHostState() }
+                val context = LocalContext.current
+                MiModalDrawer(drawerEstado) {
+                    Scaffold(
+                        modifier = Modifier.fillMaxSize(),
+                        topBar = { MiTopAppBar{scope.launch{drawerEstado.open()}}
+                        },
+                        snackbarHost = { SnackbarHost(hostState =
+                            snackbarEstadoHost) },
+                        floatingActionButton = { MiFAB() },
+                        floatingActionButtonPosition = FabPosition.Start,
+                        bottomBar = { MiNavigationBar() }
+                    )
                 { innerPadding ->
                     Box(
                         modifier =
@@ -66,21 +73,17 @@ class MainActivity : ComponentActivity() {
                                         actionLabel = "Deshacer"
                                     )
                                 if (result == SnackbarResult.ActionPerformed) {
-
-                                    val toast = Toast.makeText(context, "Se he pulsado 'Deshacer", Toast.LENGTH_SHORT)
-                                    activeToast = toast
-                                    toast.show()
+                                    Toast.makeText(context, "Se ha pulsado 'Deshacer'", Toast.LENGTH_SHORT).show()
                                 } else {
-                                    val toast = Toast.makeText(context, "No se he pulsado 'Deshacer", Toast.LENGTH_SHORT)
-                                    activeToast = toast
-                                    toast.show()
+                                    Toast.makeText(context, "No se ha pulsado 'Deshacer'", Toast.LENGTH_SHORT).show()
                                 }
                             }
+
                         }
                         )
                     }
                 }
             }
         }
-    }
+    }}
 }

@@ -27,7 +27,7 @@ public class Pedido{
     private String direccionEntrega;
 
     // Lado propietario: aqui esta la FK cliente_id
-    @ManyToMany
+    @ManyToOne
     @JoinColumn(name = "cliente_id", nullable = false)
     private Cliente cliente;
 

@@ -7,6 +7,8 @@ public class Main {
     
     static Scanner sc = new Scanner(System.in);
     static EntityManagerFactory emf;
+    static final String PENDIENTE = "PENDIENTE";
+    static final String ENTREGADO = "ENTREGADO";
     public static void main(String[] args) throws Exception {
 
         emf = Persistence.createEntityManagerFactory("PAIPORTEATS_PU");
@@ -156,14 +158,19 @@ public class Main {
             accion = entry.equals("") ? 'z' : entry.charAt(0);
             switch(accion){
                 case 'a':
+                    crearPedido();
                     break;
                 case 'b':
+                    listarPedidos();
                     break;
                 case 'c':
+                    marcarPedidoEntregado();
                     break;
                 case 'd':
+                    verContenidoPedido();
                     break;
                 case 'e':
+                    cancelarPedido();
                     break;
                 case 'f':
                     break;
@@ -187,12 +194,12 @@ public class Main {
             accion = entry.equals("") ? 'z' : entry.charAt(0);
             switch(accion){
                 case 'a':
+                    pedidosDeCliente();
                     break;
                 case 'b':
+                    platoMasVendido();
                     break;
                 case 'c':
-                    break;
-                case 'd':
                     break;
                 default:
                     System.out.println("Por favor, selecciona una opción válida");
@@ -491,6 +498,277 @@ public class Main {
             if (tx.isActive()) tx.rollback();
             System.out.println("Hubo un error inesperado.");
 
+        } finally {
+            em.close();
+        }
+    }
+
+
+    public static void crearPedido() {
+        System.out.print("Email del cliente: ");
+        String email = sc.nextLine().trim();
+
+        EntityManager em = emf.createEntityManager();
+        EntityTransaction tx = em.getTransaction();
+        try {
+            // 1) Localizar al cliente por email
+            List<Cliente> encontrados = em.createQuery(
+                "SELECT c FROM Cliente c WHERE c.email = :email", Cliente.class
+            ).setParameter("email", email).getResultList();
+
+            if (encontrados.isEmpty()) {
+                System.out.println("No existe ningún cliente con ese email.");
+                return;
+            }
+            Cliente cliente = encontrados.get(0);
+
+            // 2) Listar los platos disponibles
+            List<Plato> disponibles = em.createQuery(
+                "SELECT p FROM Plato p WHERE p.disponible = true ORDER BY p.id", Plato.class
+            ).getResultList();
+
+            if (disponibles.isEmpty()) {
+                System.out.println("No hay platos disponibles.");
+                return;
+            }
+            for (Plato p : disponibles) {
+                System.out.println(p.getId() + " - " + p.getNombre()
+                        + (p.esVegetariano() ? " (V)" : ""));
+            }
+
+            // 3) Pedir los platos en formato id-cantidad
+            System.out.print("Platos (id-cantidad separados por coma, ej. 15-2,12-3): ");
+            String[] partes = sc.nextLine().split(",");
+
+            // Todo lo que modifica la base de datos va en UNA transacción
+            tx.begin();
+            Pedido pedido = new Pedido(PENDIENTE, cliente.getDireccion(), cliente);
+
+            for (String parte : partes) {
+                String[] datos = parte.trim().split("-");
+                int idPlato = Integer.parseInt(datos[0].trim());
+                int cantidad = Integer.parseInt(datos[1].trim());
+
+                if (cantidad <= 0) {
+                    throw new IllegalArgumentException("Cantidad no válida: " + cantidad);
+                }
+                Plato plato = em.find(Plato.class, idPlato);
+                if (plato == null || !plato.getDisponible()) {
+                    throw new IllegalArgumentException("Plato no válido: " + idPlato);
+                }
+                // Precio COPIADO en este momento
+                pedido.addLinea(new LineaPedido(cantidad, plato.getPrecio(), plato));
+            }
+
+            em.persist(pedido);   // cascade PERSIST guarda también las líneas
+            tx.commit();
+            System.out.println("Pedido creado correctamente.");
+
+        } catch (Exception e) {
+            if (tx.isActive()) tx.rollback();
+            System.out.println("Hubo un error inesperado.");
+        } finally {
+            em.close();
+        }
+    }
+
+
+    public static void listarPedidos() {
+        EntityManager em = emf.createEntityManager();
+        try {
+            List<Pedido> lista = em.createQuery(
+                "SELECT p FROM Pedido p ORDER BY p.id", Pedido.class
+            ).getResultList();
+            for (Pedido p : lista) {
+                System.out.println(p.getId() + " - " + p.getEstado()
+                        + " - " + p.getCliente().getNombre());
+            }
+        } catch (Exception e) {
+            System.out.println("Hubo un error inesperado.");
+        } finally {
+            em.close();
+        }
+    }
+
+
+    public static void marcarPedidoEntregado() {
+        EntityManager em = emf.createEntityManager();
+        EntityTransaction tx = em.getTransaction();
+        try {
+            List<Pedido> pendientes = em.createQuery(
+                "SELECT p FROM Pedido p WHERE p.estado <> :entregado ORDER BY p.id", Pedido.class
+            ).setParameter("entregado", ENTREGADO).getResultList();
+
+            if (pendientes.isEmpty()) {
+                System.out.println("No hay pedidos pendientes de entrega.");
+                return;
+            }
+            for (Pedido p : pendientes) {
+                System.out.println(p.getId() + " - " + p.getEstado());
+            }
+
+            System.out.print("Id del pedido a marcar como entregado: ");
+            int id = Integer.parseInt(sc.nextLine().trim());
+
+            tx.begin();
+            Pedido pedido = em.find(Pedido.class, id);
+            if (pedido == null || pedido.getEstado().equals(ENTREGADO)) {
+                tx.rollback();
+                System.out.println("Ese pedido no existe o ya está entregado.");
+            } else {
+                pedido.setEstado(ENTREGADO);   // sin update(): el pedido está managed
+                tx.commit();
+                System.out.println("Pedido marcado como entregado correctamente.");
+            }
+        } catch (Exception e) {
+            if (tx.isActive()) tx.rollback();
+            System.out.println("Hubo un error inesperado.");
+        } finally {
+            em.close();
+        }
+    }
+
+
+    public static void verContenidoPedido() {
+        EntityManager em = emf.createEntityManager();
+        try {
+            List<Pedido> pedidos = em.createQuery(
+                "SELECT p FROM Pedido p ORDER BY p.id", Pedido.class
+            ).getResultList();
+
+            if (pedidos.isEmpty()) {
+                System.out.println("No hay pedidos.");
+                return;
+            }
+            for (Pedido p : pedidos) {
+                System.out.println(p.getId() + " - " + p.getCliente().getNombre()
+                        + " - " + p.getFecha());
+            }
+
+            System.out.print("Id del pedido: ");
+            int id = Integer.parseInt(sc.nextLine().trim());
+
+            List<LineaPedido> lineas = em.createQuery(
+                "SELECT l FROM LineaPedido l WHERE l.pedido.id = :id ORDER BY l.id",
+                LineaPedido.class
+            ).setParameter("id", id).getResultList();
+
+            if (lineas.isEmpty()) {
+                System.out.println("No existe ese pedido o no tiene líneas.");
+                return;
+            }
+            for (LineaPedido l : lineas) {
+                System.out.println(l.getPlato().getNombre() + " - cantidad: " + l.getCantidad()
+                        + " - precio unitario: " + l.getPrecioUnitario() + "€");
+            }
+        } catch (Exception e) {
+            System.out.println("Hubo un error inesperado.");
+        } finally {
+            em.close();
+        }
+    }
+
+
+    public static void cancelarPedido() {
+        EntityManager em = emf.createEntityManager();
+        EntityTransaction tx = em.getTransaction();
+        try {
+            List<Pedido> pendientes = em.createQuery(
+                "SELECT p FROM Pedido p WHERE p.estado <> :entregado ORDER BY p.id", Pedido.class
+            ).setParameter("entregado", ENTREGADO).getResultList();
+
+            if (pendientes.isEmpty()) {
+                System.out.println("No hay pedidos que se puedan cancelar.");
+                return;
+            }
+            for (Pedido p : pendientes) {
+                System.out.println(p.getId() + " - " + p.getEstado());
+            }
+
+            System.out.print("Id del pedido a cancelar: ");
+            int id = Integer.parseInt(sc.nextLine().trim());
+
+            tx.begin();
+            Pedido pedido = em.find(Pedido.class, id);
+            if (pedido == null || pedido.getEstado().equals(ENTREGADO)) {
+                tx.rollback();
+                System.out.println("Ese pedido no existe o ya está entregado.");
+            } else {
+                em.remove(pedido);   // cascade REMOVE borra también sus líneas
+                tx.commit();
+                System.out.println("Pedido cancelado correctamente.");
+            }
+        } catch (Exception e) {
+            if (tx.isActive()) tx.rollback();
+            System.out.println("Hubo un error inesperado.");
+        } finally {
+            em.close();
+        }
+    }
+
+
+    public static void pedidosDeCliente() {
+        EntityManager em = emf.createEntityManager();
+        try {
+            List<Cliente> clientes = em.createQuery(
+                "SELECT c FROM Cliente c ORDER BY c.id", Cliente.class
+            ).getResultList();
+
+            if (clientes.isEmpty()) {
+                System.out.println("No hay clientes.");
+                return;
+            }
+            for (Cliente c : clientes) {
+                System.out.println(c.getId() + " - " + c.getNombre());
+            }
+
+            System.out.print("Id del cliente: ");
+            int id = Integer.parseInt(sc.nextLine().trim());
+
+            List<Pedido> pedidos = em.createQuery(
+                "SELECT p FROM Pedido p WHERE p.cliente.id = :id ORDER BY p.id", Pedido.class
+            ).setParameter("id", id).getResultList();
+
+            if (pedidos.isEmpty()) {
+                System.out.println("Este cliente no tiene pedidos.");
+                return;
+            }
+            for (Pedido p : pedidos) {
+                System.out.println(p.getId() + " - " + p.getFecha());
+            }
+        } catch (Exception e) {
+            System.out.println("Hubo un error inesperado.");
+        } finally {
+            em.close();
+        }
+    }
+
+
+    public static void platoMasVendido() {
+        EntityManager em = emf.createEntityManager();
+        try {
+            // Una fila por plato: [Plato, total de unidades vendidas], de mayor a menor
+            List<Object[]> filas = em.createQuery(
+                "SELECT p, SUM(l.cantidad) FROM LineaPedido l JOIN l.plato p "
+                + "GROUP BY p ORDER BY SUM(l.cantidad) DESC",
+                Object[].class
+            ).getResultList();
+
+            if (filas.isEmpty()) {
+                System.out.println("Todavía no se ha vendido ningún plato.");
+                return;
+            }
+
+            long maximo = ((Number) filas.get(0)[1]).longValue();
+            for (Object[] fila : filas) {
+                long total = ((Number) fila[1]).longValue();
+                if (total < maximo) break;   // ya no son los más vendidos
+                Plato plato = (Plato) fila[0];
+                System.out.println(plato.getNombre() + (plato.esVegetariano() ? " (V)" : "")
+                        + " - vendido " + total + " veces");
+            }
+        } catch (Exception e) {
+            System.out.println("Hubo un error inesperado.");
         } finally {
             em.close();
         }
