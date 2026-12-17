@@ -17,7 +17,7 @@ private val LightColorScheme = lightColorScheme(
     onSurfaceVariant = marron,
     surfaceContainerHighest = blanco,   // fondo de los TextField
     outline = dorado,
-    outlineVariant = dorado
+    outlineVariant = doradoOscuro
 )
 
 // El diseño de Figma solo tiene modo claro

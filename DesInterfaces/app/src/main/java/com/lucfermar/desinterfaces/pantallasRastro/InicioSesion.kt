@@ -1,10 +1,9 @@
 package com.lucfermar.desinterfaces.pantallasRastro
 
-import android.widget.Space
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,6 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
@@ -26,7 +26,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -36,7 +35,7 @@ import androidx.compose.ui.unit.dp
 import com.lucfermar.desinterfaces.R
 
 @Composable
-fun LoginScreen(modifier: Modifier = Modifier) {
+fun InicioSesion(modifier: Modifier = Modifier) {
     var correo by remember { mutableStateOf("") }
     var contrasena by remember { mutableStateOf("") }
     var verContrasena by remember { mutableStateOf(false) }
@@ -64,7 +63,7 @@ fun LoginScreen(modifier: Modifier = Modifier) {
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
-        Spacer(modifier = Modifier.height(48.dp))
+        Spacer(modifier = Modifier.height(80.dp))
 
         TextField(
             value = correo,
@@ -110,7 +109,7 @@ fun LoginScreen(modifier: Modifier = Modifier) {
             )
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(60.dp))
 
         Button(
             onClick = { },
@@ -118,5 +117,21 @@ fun LoginScreen(modifier: Modifier = Modifier) {
         ) {
             Text("Iniciar sesión")
         }
+
+        Spacer(modifier = Modifier.height(50.dp))
+
+        Text("___________________     o     __________________", color = MaterialTheme.colorScheme.onSurfaceVariant)
+
+        Spacer(modifier = Modifier.height(50.dp))
+
+        OutlinedButton(
+            onClick = { },
+            modifier = Modifier.width(220.dp).height(50.dp),
+            border = BorderStroke(width = 2.dp, color = MaterialTheme.colorScheme.primary)
+
+        ) {
+            Text("Crear cuenta", color = MaterialTheme.colorScheme.outlineVariant)
+        }
+
     }
 }

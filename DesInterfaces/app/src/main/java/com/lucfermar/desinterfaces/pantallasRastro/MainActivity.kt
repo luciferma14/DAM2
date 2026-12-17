@@ -10,9 +10,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.core.R
-import com.lucfermar.desinterfaces.FilaCarrusel
-import com.lucfermar.desinterfaces.InicioSesion
 import com.lucfermar.desinterfaces.ui.theme.DesInterfacesTheme
 
 class MainActivity : ComponentActivity() {
@@ -23,7 +20,7 @@ class MainActivity : ComponentActivity() {
             DesInterfacesTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
 
-                    //LoginScreen(Modifier.padding(innerPadding))
+                    InicioSesion(Modifier.padding(innerPadding))
 
                 }
             }
@@ -34,5 +31,5 @@ class MainActivity : ComponentActivity() {
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 fun GreetingPreview() {
-    //LoginScreen(Modifier.padding())
+    //InicioSesion(Modifier.padding())
 }
