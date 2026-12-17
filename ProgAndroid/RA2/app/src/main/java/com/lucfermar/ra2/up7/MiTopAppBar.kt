@@ -1,5 +1,7 @@
+
 package com.lucfermar.ra2.up7
 
+import androidx.compose.foundation.clickable
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -13,16 +15,22 @@ import com.lucfermar.ra2.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MiTopAppBar(modifier: Modifier = Modifier) {
+fun MiTopAppBar(
+    modifier: Modifier = Modifier,
+    onNavigationClick: () -> Unit
+) {
     TopAppBar(
+        modifier = modifier,
         title = { Text("Mi App") },
         navigationIcon = {
             Icon(
-                painter = painterResource(R.drawable.outline_info_24),
-                contentDescription = null
+                painter = painterResource(R.drawable.outline_dehaze_24),
+                contentDescription = null,
+                modifier = Modifier.clickable {
+                    onNavigationClick()
+                }
             )
-        }
-        ,
+        },
         actions = {
             Icon(
                 painter = painterResource(R.drawable.outline_info_24),
@@ -46,5 +54,4 @@ fun MiTopAppBar(modifier: Modifier = Modifier) {
             scrolledContainerColor = Color.Black
         )
     )
-
 }

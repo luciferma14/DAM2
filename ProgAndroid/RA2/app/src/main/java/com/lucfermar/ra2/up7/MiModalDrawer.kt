@@ -33,10 +33,14 @@ fun MiModalDrawer(drawerState: DrawerState, content:@Composable () -> Unit) {
     val scope = rememberCoroutineScope()
     val misItems: List<DrawerItem> = listOf(
         DrawerItem(titulo = "Home", icono = Icons.Default.Home, notificacion = 1),
-        DrawerItem(titulo = "Favorito", icono = Icons.Default.Favorite, notificacion = 9),
-        DrawerItem(titulo = "Llamar", icono = Icons.Default.Call, notificacion = 3),
-        DrawerItem(titulo = "Editar", icono = Icons.Default.Create, notificacion = 11),
-        DrawerItem(titulo = "Cerrar", icono = Icons.Default.Close, notificacion = 5)
+        DrawerItem(titulo = "Favorito", icono = Icons.Default.Favorite,
+            notificacion = 9),
+        DrawerItem(titulo = "Llamar", icono = Icons.Default.Call, notificacion =
+            3),
+        DrawerItem(titulo = "Editar", icono = Icons.Default.Create, notificacion =
+            11),
+        DrawerItem(titulo = "Cerrar", icono = Icons.Default.Close, notificacion =
+            5)
     )
     var selectedIndex by remember{ mutableIntStateOf(0)}
     //Contenedor del Navigation:
@@ -44,7 +48,8 @@ fun MiModalDrawer(drawerState: DrawerState, content:@Composable () -> Unit) {
         drawerState = drawerState,
         drawerContent = {
             ModalDrawerSheet(
-                drawerShape = RoundedCornerShape(topEndPercent= 20, bottomEndPercent = 20),
+                drawerShape = RoundedCornerShape(topEndPercent= 20,
+                    bottomEndPercent = 20),
                 drawerContentColor = Color.Red,
                 drawerContainerColor = Color.LightGray,
                 drawerTonalElevation = 10.dp
@@ -55,13 +60,14 @@ fun MiModalDrawer(drawerState: DrawerState, content:@Composable () -> Unit) {
                         label = { Text(drawerItem.titulo) },
                         selected = selectedIndex == index,
                         onClick = { selectedIndex = index },
-                        icon = { Icon(imageVector = drawerItem.icono, contentDescription = null) },
+                        icon = { Icon(imageVector = drawerItem.icono,
+                            contentDescription = null) },
                         badge = {
                             if(drawerItem.notificacion>0) {
                                 Badge (
                                     containerColor = if (selectedIndex ==
                                         index) Color.LightGray else Color.Blue,
-                                            contentColor = if (selectedIndex == index)
+                                    contentColor = if (selectedIndex == index)
                                         Color.Blue else Color.LightGray
                                 )
                                 {

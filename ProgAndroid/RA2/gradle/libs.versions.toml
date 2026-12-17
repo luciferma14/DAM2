@@ -57,4 +57,3 @@ androidx-runtime = { group = "androidx.compose.runtime", name = "runtime", versi
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
-
